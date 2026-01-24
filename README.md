@@ -7,13 +7,18 @@ Projekt pro extrakci textu z WikiSkripta ZIM souboru, přípravu datasetu a tré
 ```
 AI training with WikiSkripta/
 ├── Extract text from zim/
-│   ├── app_jsonl.py          # Export do JSONL formátu s čištěním HTML
-│   ├── app_txt1.py           # Export jednotlivých článků do TXT souborů
-│   ├── app_txt2.py           # Alternativní TXT export
-│   ├── test-zim.py           # Test a debug skript pro ZIM
-│   ├── ws.zim                # WikiSkripta offline databáze
-│   ├── dataset_wikiskripta.jsonl  # Vyexportovaný dataset
-│   └── requirements.txt       # Závislosti pro extrakci
+│   ├── app_jsonl.py              # Export WikiSkripty do JSONL formátu s čištěním HTML
+│   ├── app_txt1.py               # Export WikiSkripty do TXT souborů
+│   ├── app_txt2.py               # Alternativní TXT export WikiSkripty
+│   ├── app_wp_jsonl.py           # Export Wikipedie do JSONL s filtrací pomocí PetScan
+│   ├── app_wp_txt.py             # Export Wikipedie do TXT s hloubkovou kategoriální analýzou
+│   ├── test-zim.py               # Test a debug skript pro ZIM
+│   ├── ws.zim                    # WikiSkripta offline databáze
+│   ├── wikipedia_cs_all_nopic_2026-01.zim  # Wikipedie offline databáze
+│   ├── petscan.wmcloud.org.csv   # Filtr z PetScan - seznam článků k exportu
+│   ├── dataset_wikiskripta.jsonl          # Vyexportovaný dataset WikiSkripty
+│   ├── dataset_wikiskripta_filtered.jsonl # Vyexportovaný dataset Wikipedie (filtrovaný)
+│   └── requirements.txt           # Závislosti pro extrakci
 │
 └── LLM training unsloth/
     ├── demo.py               # Demo skript pro trénování modelu
@@ -57,7 +62,7 @@ pip install -r requirements.txt
 
 ### 2. Extrakce textu z WikiSkripty
 
-#### Možnost A: Export do JSONL (doporučeno pro trénování)
+#### 2A. Export do JSONL (doporučeno pro trénování)
 
 ```bash
 python app_jsonl.py
@@ -76,7 +81,7 @@ Vytvoří soubor `dataset_wikiskripta.jsonl` s následující strukturou:
 - `LIMIT`: Počet článků k exportu (None = všechny)
 - `MIN_LENGTH`: Minimální délka textu v znacích (výchozí: 200)
 
-#### Možnost B: Export do TXT souborů
+#### 2B. Export WikiSkripty do TXT souborů
 
 ```bash
 python app_txt1.py
@@ -104,12 +109,36 @@ Ověří, že ZIM soubor je čitelný a najde články obsahující "Aorta".
 - **Pojmenování**: Cesta z ZIM souboru převedena na platný název
 - **Použití**: Vlastní scripty, exploratorní analýza
 
+## 🛠️ Nástroje a technologie
+
+### ZIM formát
+- Offline databáze pro Wiki projekty (Wikipedie, WikiSkripta, atd.)
+- Komprimovaný formát pro snadnou distribuci
+- Čteno pomocí `libzim` knihovny
+
+### PetScan
+- **Web**: https://petscan.wmcloud.org
+- **Použití v projektu**: Filtrování článků z Wikipedie
+- **Výhody**: 
+  - Přesné filtrování podle kategorií
+  - Vyloučení nekvalitních článků
+  - Snadný export jako CSV
+- **Postup**: Nastavit filtry → Export → Uložit jako `petscan.wmcloud.org.csv` → Použít v `app_wp_jsonl.py`
+
+### BeautifulSoup
+- Parsing a čištění HTML obsahu
+- Odstranění skriptů, stylů a nekvalitního HTML
+- Extrakce čistého textového obsahu
+
 ## 🔧 Trénování LLM
 
 
 ## 📚 Reference
 
+- [PetScan - Wikipedie filtrování](https://petscan.wmcloud.org)
 - [Zimply dokumentace](https://openzim.org/)
+- [libzim - Python čtení ZIM souborů](https://github.com/openzim/python-libzim)
+- [BeautifulSoup - HTML parsing](https://www.crummy.com/software/BeautifulSoup/)
 - [Unsloth na GitHub](https://github.com/unslothai/unsloth)
 - [HuggingFace Datasets](https://huggingface.co/docs/datasets)
 - [TRL - Transformers Reinforcement Learning](https://github.com/huggingface/trl)

@@ -30,3 +30,5 @@ Thumbs.db
 *.zim
 ws.zim
 dataset_wikiskripta.jsonl
+dataset_wikipedia_filtered.jsonl
+petscan.wmcloud.org.csv
